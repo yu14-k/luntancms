@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}论坛CMS{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a class="logo" href="/">论坛CMS</a>
+      <nav class="nav">
+        <a href="/">首页</a>
+        {% if current_user %}
+          <a href="/thread/new">发帖</a>
+          <a href="/account">账户</a>
+          {% if current_user.is_admin %}
+            <a href="/admin">后台</a>
+          {% endif %}
+          <span class="user">{{ current_user.username }}</span>
+          <a href="/logout">退出</a>
+        {% else %}
+          <a href="/login">登录</a>
+          <a href="/register">注册</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page">
+    {% if notice %}
+      <div class="notice {{ notice_type }}">{{ notice }}</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}登录 - 论坛CMS{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h2>登录</h2>
+  <form method="post" action="/login" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>用户名</label>
+    <input name="username" required minlength="3" maxlength="32">
+    <label>密码</label>
+    <input type="password" name="password" required minlength="6" maxlength="64">
+    <label>一次性验证码（空邮箱账户必填）</label>
+    <input name="one_time_code" maxlength="6" placeholder="普通账户可留空">
+    <p class="muted">空邮箱账户每次登录都需管理员发放一次性验证码。</p>
+    <button type="submit">登录</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}注册 - 论坛CMS{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h2>注册</h2>
+  <form method="post" action="/register/send-email-code" class="form inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="email" name="email" required maxlength="128" placeholder="先输入邮箱再发送验证码">
+    <input value="验证码有效10分钟" disabled>
+    <button type="submit">发送邮箱验证码</button>
+  </form>
+  <hr class="sep">
+  <form method="post" action="/register" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>用户名</label>
+    <input name="username" required minlength="3" maxlength="32">
+    <label>电子邮箱</label>
+    <input type="email" name="email" required maxlength="128" placeholder="name@example.com">
+    <label>密码</label>
+    <input type="password" name="password" required minlength="6" maxlength="64">
+    <label>邮箱验证码</label>
+    <input name="email_code" required maxlength="6" placeholder="请输入邮箱收到的6位验证码">
+    <label>验证码：{{ captcha_question }}</label>
+    <input name="captcha" required maxlength="4" placeholder="请输入计算结果">
+    <p class="muted">说明：若未配置SMTP，系统会给出明确提示并在开发模式展示验证码。</p>
+    <button type="submit">注册</button>
+  </form>
+</section>
+{% endblock %}

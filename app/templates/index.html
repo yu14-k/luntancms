@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}首页 - 论坛CMS{% endblock %}
+{% block content %}
+<section class="hero">
+  <h2>社区总览</h2>
+  <p class="muted">欢迎来到论坛CMS，支持分类、发帖、回复、后台管理与违禁词审核。</p>
+  <div class="stats-grid">
+    <div class="stat-card"><strong>{{ stats.users }}</strong><span>用户</span></div>
+    <div class="stat-card"><strong>{{ stats.categories }}</strong><span>分类</span></div>
+    <div class="stat-card"><strong>{{ stats.threads }}</strong><span>主题</span></div>
+    <div class="stat-card"><strong>{{ stats.posts }}</strong><span>回复</span></div>
+  </div>
+</section>
+
+<div class="layout">
+  <section class="panel">
+    <h2>分类</h2>
+    {% if categories %}
+      <ul class="list">
+        {% for category in categories %}
+          <li>
+            <a href="/category/{{ category.id }}">{{ category.name }}</a>
+            <p class="muted">{{ category.description }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">暂无分类，请管理员先在后台创建。</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>最新主题</h2>
+    {% if threads %}
+      <ul class="list">
+        {% for thread in threads %}
+          <li>
+            <a href="/thread/view/{{ thread.id }}">{{ thread.title }}</a>
+            <p class="muted">作者：{{ thread.author.username }} {% if thread.author.is_internal_invited and not thread.author.email %}<span class="tag warn">未知用户</span>{% endif %} ｜ 分类：{{ thread.category.name }} ｜ {{ thread.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">还没有主题，快去发第一帖吧。</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="panel">
+  <h2>最近回复动态</h2>
+  {% if latest_posts %}
+    <ul class="list">
+      {% for post in latest_posts %}
+        <li>
+          <p>{{ post.content[:80] }}{% if post.content|length > 80 %}...{% endif %}</p>
+          <p class="muted">{{ post.author.username }} {% if post.author.is_internal_invited and not post.author.email %}<span class="tag warn">未知用户</span>{% endif %} 回复了 <a href="/thread/view/{{ post.thread_id }}">主题 #{{ post.thread_id }}</a> ｜ {{ post.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">暂无动态。</p>
+  {% endif %}
+</section>
+{% endblock %}

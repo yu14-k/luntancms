@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}发帖 - 论坛CMS{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>发布主题</h2>
+  <form method="post" action="/thread/new" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>标题</label>
+    <input name="title" required minlength="2" maxlength="200">
+    <label>分类</label>
+    <select name="category_id" required>
+      {% for category in categories %}
+        <option value="{{ category.id }}">{{ category.name }}</option>
+      {% endfor %}
+    </select>
+    <label>内容</label>
+    <textarea name="content" rows="8" required></textarea>
+    <button type="submit">发布</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}{{ thread.title }} - 论坛CMS{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>{{ thread.title }}</h2>
+  <p class="muted">作者：{{ thread.author.username }} {% if thread.author.is_internal_invited and not thread.author.email %}<span class="tag warn">未知用户</span>{% endif %} ｜ 分类：{{ thread.category.name }} ｜ {{ thread.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+  <article class="content">{{ thread.content }}</article>
+</section>
+
+<section class="panel">
+  <h3>回复</h3>
+  {% if posts %}
+    <ul class="list">
+      {% for post in posts %}
+        <li>
+          <p>{{ post.content }}</p>
+          <p class="muted">{{ post.author.username }} {% if post.author.is_internal_invited and not post.author.email %}<span class="tag warn">未知用户</span>{% endif %} ｜ {{ post.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">暂无回复。</p>
+  {% endif %}
+</section>
+
+{% if current_user %}
+<section class="panel">
+  <h3>发表回复</h3>
+  <form method="post" action="/thread/view/{{ thread.id }}/reply" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <textarea name="content" rows="4" required></textarea>
+    <button type="submit">提交回复</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

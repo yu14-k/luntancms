@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ category.name }} - 论坛CMS{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>{{ category.name }}</h2>
+  <p class="muted">{{ category.description }}</p>
+</section>
+
+<section class="panel">
+  <h3>主题列表</h3>
+  {% if threads %}
+    <ul class="list">
+      {% for thread in threads %}
+        <li>
+          <a href="/thread/view/{{ thread.id }}">{{ thread.title }}</a>
+          <p class="muted">作者：{{ thread.author.username }} {% if thread.author.is_internal_invited and not thread.author.email %}<span class="tag warn">未知用户</span>{% endif %} ｜ {{ thread.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">该分类下暂无主题。</p>
+  {% endif %}
+</section>
+{% endblock %}

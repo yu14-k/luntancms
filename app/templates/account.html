@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}账户信息 - 论坛CMS{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h2>修改账户信息</h2>
+  <form method="post" action="/account/send-email-code" class="form inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="email" name="email" required maxlength="128" placeholder="先输入新邮箱后发送验证码">
+    <input value="验证码有效10分钟" disabled>
+    <button type="submit">发送邮箱验证码</button>
+  </form>
+  <hr class="sep">
+  <form method="post" action="/account" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>用户名</label>
+    <input name="username" required minlength="3" maxlength="32" value="{{ current_user.username }}">
+
+    <label>邮箱</label>
+    <input type="email" name="email" required maxlength="128" value="{{ current_user.email or '' }}">
+
+    <label>邮箱验证码（改邮箱必填）</label>
+    <input name="email_code" maxlength="6" placeholder="未改邮箱可留空">
+
+    <label>当前密码（用于确认）</label>
+    <input type="password" name="current_password" required minlength="6" maxlength="64">
+
+    <label>新密码（可留空）</label>
+    <input type="password" name="new_password" minlength="6" maxlength="64" placeholder="不修改请留空">
+
+    <button type="submit">保存修改</button>
+  </form>
+</section>
+{% endblock %}

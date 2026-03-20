@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}后台管理 - 论坛CMS{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>分类管理</h2>
+  <form method="post" action="/admin/categories" class="form inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input name="name" placeholder="分类名称" required maxlength="80">
+    <input name="description" placeholder="分类描述" maxlength="500">
+    <button type="submit">新增分类</button>
+  </form>
+
+  {% if categories %}
+  <ul class="list">
+    {% for category in categories %}
+      <li class="between">
+        <div>
+          <strong>{{ category.name }}</strong>
+          <p class="muted">{{ category.description }}</p>
+        </div>
+        <form method="post" action="/admin/categories/{{ category.id }}/delete">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="danger">删除</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>主题管理</h2>
+  {% if threads %}
+  <ul class="list">
+    {% for thread in threads %}
+      <li class="between">
+        <div>
+          <a href="/thread/view/{{ thread.id }}">{{ thread.title }}</a>
+          <p class="muted">{{ thread.author.username }} ｜ {{ thread.category.name }} ｜ {{ thread.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+        </div>
+        <form method="post" action="/admin/threads/{{ thread.id }}/delete">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="danger">删帖</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">暂无主题。</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>违禁词管理</h2>
+  <form method="post" action="/admin/forbidden-words" class="form inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input name="word" placeholder="输入违禁词，例如：博彩" required maxlength="64">
+    <input value="用于拦截发帖和回复中的敏感词" disabled>
+    <button type="submit">新增违禁词</button>
+  </form>
+
+  {% if forbidden_words %}
+  <ul class="list">
+    {% for item in forbidden_words %}
+      <li class="between">
+        <div>
+          <strong>{{ item.word }}</strong>
+        </div>
+        <form method="post" action="/admin/forbidden-words/{{ item.id }}/delete">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="danger">删除</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">当前没有配置违禁词。</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>用户追踪</h2>
+  {% if current_user.is_super_admin %}
+  <form method="post" action="/admin/users/create-empty-email" class="form inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input name="username" required minlength="3" maxlength="32" placeholder="新账户用户名（空邮箱）">
+    <input type="password" name="password" required minlength="6" maxlength="64" placeholder="初始密码">
+    <button type="submit">创建空邮箱账户</button>
+  </form>
+  {% endif %}
+  {% if users %}
+  <ul class="list">
+    {% for user in users %}
+      <li class="between">
+        <div>
+          <strong>{{ user.username }} {% if user.is_super_admin %}(超级管理员){% elif user.is_admin %}(管理员){% endif %}</strong>
+          <p class="muted">邮箱：{{ user.email or '空（需管理员一次性验证码登录）' }} {% if user.is_internal_invited and user.email %}<span class="tag">内推用户</span>{% endif %} ｜ 已验证：{{ '是' if user.email_verified else '否' }} ｜ 最近登录：{{ user.last_login_at.strftime('%Y-%m-%d %H:%M') if user.last_login_at else '无' }}</p>
+        </div>
+        <div class="actions">
+          <a href="/admin/users/{{ user.id }}">查看轨迹</a>
+          {% if not user.email and not user.is_super_admin %}
+          <form method="post" action="/admin/users/{{ user.id }}/issue-one-time-code">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit">发放一次性码</button>
+          </form>
+          {% endif %}
+          {% if current_user.is_super_admin and not user.is_super_admin %}
+            {% if not user.is_admin %}
+            <form method="post" action="/admin/users/{{ user.id }}/grant-admin">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit">任命管理员</button>
+            </form>
+            {% else %}
+            <form method="post" action="/admin/users/{{ user.id }}/revoke-admin">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit">撤销管理员</button>
+            </form>
+            {% endif %}
+          {% endif %}
+          <form method="post" action="/admin/users/{{ user.id }}/delete" onsubmit="return confirm('确定删除该账号吗？')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="danger">删除账号</button>
+          </form>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">暂无用户。</p>
+  {% endif %}
+</section>
+{% endblock %}

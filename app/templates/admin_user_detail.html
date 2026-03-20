@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}用户轨迹 - 论坛CMS{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>用户轨迹：{{ target_user.username }}</h2>
+  <p class="muted">邮箱：{{ target_user.email or '未填写' }} ｜ 已验证：{{ '是' if target_user.email_verified else '否' }} ｜ 注册时间：{{ target_user.created_at.strftime('%Y-%m-%d %H:%M') if target_user.created_at else '未知' }}</p>
+  <div class="actions">
+    {% if current_user.is_super_admin and not target_user.is_super_admin %}
+      {% if not target_user.is_admin %}
+      <form method="post" action="/admin/users/{{ target_user.id }}/grant-admin">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit">任命管理员</button>
+      </form>
+      {% else %}
+      <form method="post" action="/admin/users/{{ target_user.id }}/revoke-admin">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit">撤销管理员</button>
+      </form>
+      {% endif %}
+    {% endif %}
+    <form method="post" action="/admin/users/{{ target_user.id }}/delete" onsubmit="return confirm('确定删除该账号吗？')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit" class="danger">删除该账号</button>
+    </form>
+  </div>
+</section>
+
+<section class="panel">
+  <h3>最近主题</h3>
+  {% if user_threads %}
+  <ul class="list">
+    {% for thread in user_threads %}
+      <li>
+        <a href="/thread/view/{{ thread.id }}">{{ thread.title }}</a>
+        <p class="muted">{{ thread.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+      </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">暂无主题记录。</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h3>最近回复</h3>
+  {% if user_posts %}
+  <ul class="list">
+    {% for post in user_posts %}
+      <li>
+        <p>{{ post.content }}</p>
+        <p class="muted">主题：<a href="/thread/view/{{ post.thread_id }}">#{{ post.thread_id }}</a> ｜ {{ post.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+      </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">暂无回复记录。</p>
+  {% endif %}
+</section>
+{% endblock %}
